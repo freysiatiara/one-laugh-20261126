@@ -29,6 +29,15 @@ def main():
     with open(output, "w", encoding="utf-8", newline="") as handle:
         handle.write(line)
     os.chmod(output, 0o644)
+    # Read-back verification guard: confirm the written bytes are exactly
+    # the intended line, within the 1..140 char limit; fail loudly otherwise.
+    with open(output, "rb") as handle:
+        written = handle.read()
+    expected = line.encode("utf-8")
+    if written != expected:
+        raise SystemExit("output mismatch: written bytes differ from the intended line")
+    if not (1 <= len(written) <= 140):
+        raise SystemExit("output mismatch: length outside 1..140 chars")
 
 
 if __name__ == "__main__":
